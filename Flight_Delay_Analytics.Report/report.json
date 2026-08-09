@@ -1,0 +1,96 @@
+{
+  "config": "{\"version\":\"5.50\",\"themeCollection\":{\"baseTheme\":{\"name\":\"ExecutiveDark\",\"version\":\"1.0\"}}}",
+  "layoutOptimization": 0,
+  "pages": [
+    {
+      "name": "ReportPage_ExecutiveSummary",
+      "displayName": "Executive Summary",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 0,
+          "width": 1240,
+          "height": 60,
+          "config": "{\"singleVisual\":{\"visualType\":\"textbox\",\"title\":\"Flight Delay Analytics - Executive Performance Dashboard\"}}"
+        },
+        {
+          "x": 20,
+          "y": 90,
+          "z": 1,
+          "width": 230,
+          "height": 110,
+          "config": "{\"singleVisual\":{\"visualType\":\"card\",\"title\":\"On-Time %\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.On-Time %\"}]}}}"
+        },
+        {
+          "x": 270,
+          "y": 90,
+          "z": 2,
+          "width": 230,
+          "height": 110,
+          "config": "{\"singleVisual\":{\"visualType\":\"card\",\"title\":\"Avg Dep Delay (Mins)\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Avg Departure Delay Mins\"}]}}}"
+        },
+        {
+          "x": 520,
+          "y": 90,
+          "z": 3,
+          "width": 230,
+          "height": 110,
+          "config": "{\"singleVisual\":{\"visualType\":\"card\",\"title\":\"Avg Arr Delay (Mins)\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Avg Arrival Delay Mins\"}]}}}"
+        },
+        {
+          "x": 770,
+          "y": 90,
+          "z": 4,
+          "width": 230,
+          "height": 110,
+          "config": "{\"singleVisual\":{\"visualType\":\"card\",\"title\":\"Total Flights\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Total Flights\"}]}}}"
+        },
+        {
+          "x": 1020,
+          "y": 90,
+          "z": 5,
+          "width": 240,
+          "height": 110,
+          "config": "{\"singleVisual\":{\"visualType\":\"card\",\"title\":\"Delayed Flights\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Delayed Flights\"}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 220,
+          "z": 6,
+          "width": 780,
+          "height": 480,
+          "config": "{\"singleVisual\":{\"visualType\":\"areaChart\",\"title\":\"Monthly On-Time % and Delay Duration Trends\"}}"
+        },
+        {
+          "x": 820,
+          "y": 220,
+          "z": 7,
+          "width": 440,
+          "height": 480,
+          "config": "{\"singleVisual\":{\"visualType\":\"donutChart\",\"title\":\"Delay Cause Breakdown (Minutes)\"}}"
+        }
+      ]
+    },
+    {
+      "name": "ReportPage_OperationalDetails",
+      "displayName": "Operational & Route Detail",
+      "displayOption": 1,
+      "width": 1280,
+      "height": 720,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 0,
+          "width": 1240,
+          "height": 680,
+          "config": "{\"singleVisual\":{\"visualType\":\"matrix\",\"title\":\"Operational Performance by Airline & Route\"}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+// ===============================================================================
+// DAX MEASURES: 01_CORE_METRICS
+// Author: Power BI Analytics Team
+// Project: Flight Delay Analytics Dashboard
+// Description: Core operational performance metrics, on-time percentage, 
+//              flight counts, and average delay durations.
+// ===============================================================================
+
+// -------------------------------------------------------------------------------
+// 1. Total Flights Count
+// Aggregates total flight operations recorded in the fact dataset.
+// -------------------------------------------------------------------------------
+[Total Flights] = 
+COUNTROWS('FactFlightDelays')
+
+
+// -------------------------------------------------------------------------------
+// 2. Delayed Flights Count (Arrival Delay >= 15 Mins)
+// Filters total flights to only those meeting the FAA/DOT standard delay threshold.
+// -------------------------------------------------------------------------------
+[Delayed Flights] = 
+CALCULATE(
+    [Total Flights],
+    'FactFlightDelays'[ArrDel15] = 1,
+    'FactFlightDelays'[Cancelled] = 0,
+    'FactFlightDelays'[Diverted] = 0
+)
+
+
+// -------------------------------------------------------------------------------
+// 3. On-Time Flights Count (Arrival Delay < 15 Mins)
+// Counts non-cancelled, non-diverted flights that arrived within 15 minutes of schedule.
+// -------------------------------------------------------------------------------
+[On-Time Flights] = 
+CALCULATE(
+    [Total Flights],
+    'FactFlightDelays'[ArrDel15] = 0,
+    'FactFlightDelays'[Cancelled] = 0,
+    'FactFlightDelays'[Diverted] = 0
+)
+
+
+// -------------------------------------------------------------------------------
+// 4. On-Time Flight Percentage (%)
+// Core KPI measuring operational efficiency.
+// Safe DIVIDE function prevents divide-by-zero errors when filters return 0 flights.
+// -------------------------------------------------------------------------------
+[On-Time %] = 
+DIVIDE(
+    [On-Time Flights],
+    CALCULATE(
+        [Total Flights],
+        'FactFlightDelays'[Cancelled] = 0,
+        'FactFlightDelays'[Diverted] = 0
+    ),
+    0
+)
+
+
+// -------------------------------------------------------------------------------
+// 5. Delay Rate (%)
+// Percentage of operated flights that suffered a delay >= 15 minutes.
+// -------------------------------------------------------------------------------
+[Delay Rate %] = 
+DIVIDE(
+    [Delayed Flights],
+    CALCULATE(
+        [Total Flights],
+        'FactFlightDelays'[Cancelled] = 0,
+        'FactFlightDelays'[Diverted] = 0
+    ),
+    0
+)
+
+
+// -------------------------------------------------------------------------------
+// 6. Average Departure Delay (Minutes)
+// Calculates mean departure delay duration for non-cancelled flights.
+// -------------------------------------------------------------------------------
+[Avg Departure Delay Mins] = 
+AVERAGEX(
+    FILTER(
+        'FactFlightDelays',
+        'FactFlightDelays'[Cancelled] = 0
+    ),
+    'FactFlightDelays'[DepDelayMinutes]
+)
+
+
+// -------------------------------------------------------------------------------
+// 7. Average Arrival Delay (Minutes)
+// Calculates mean arrival delay duration for non-cancelled flights.
+// -------------------------------------------------------------------------------
+[Avg Arrival Delay Mins] = 
+AVERAGEX(
+    FILTER(
+        'FactFlightDelays',
+        'FactFlightDelays'[Cancelled] = 0
+    ),
+    'FactFlightDelays'[ArrDelayMinutes]
+)
+
+
+// -------------------------------------------------------------------------------
+// 8. Total Cancelled Flights & Cancellation Rate (%)
+// Monitors flight cancellation volume and proportion.
+// -------------------------------------------------------------------------------
+[Cancelled Flights] = 
+CALCULATE(
+    [Total Flights],
+    'FactFlightDelays'[Cancelled] = 1
+)
+
+[Cancellation Rate %] = 
+DIVIDE(
+    [Cancelled Flights],
+    [Total Flights],
+    0
+)

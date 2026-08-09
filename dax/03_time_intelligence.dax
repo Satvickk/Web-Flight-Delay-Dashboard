@@ -1,0 +1,63 @@
+// ===============================================================================
+// DAX MEASURES: 03_TIME_INTELLIGENCE
+// Author: Power BI Analytics Team
+// Project: Flight Delay Analytics Dashboard
+// Description: Time intelligence measures for Year-to-Date (YTD), Month-over-Month 
+//              (MoM) variance, and 7-day rolling moving averages.
+// ===============================================================================
+
+// -------------------------------------------------------------------------------
+// 1. Year-to-Date (YTD) On-Time Percentage
+// Evaluates performance cumulatively from January 1st of the selected year.
+// -------------------------------------------------------------------------------
+[YTD On-Time %] = 
+TOTALYTD(
+    [On-Time %],
+    'DimDate'[DateKey]
+)
+
+
+// -------------------------------------------------------------------------------
+// 2. Prior Month On-Time Percentage
+// Uses DATEADD to step back exactly 1 calendar month in the date table.
+// -------------------------------------------------------------------------------
+[Prior Month On-Time %] = 
+CALCULATE(
+    [On-Time %],
+    DATEADD('DimDate'[DateKey], -1, MONTH)
+)
+
+
+// -------------------------------------------------------------------------------
+// 3. Month-over-Month (MoM) On-Time Variance (% Point Difference)
+// Indicates operational improvement (+ percentage points) or degradation (-).
+// -------------------------------------------------------------------------------
+[MoM On-Time Variance %] = 
+VAR CurrentMonth = [On-Time %]
+VAR PreviousMonth = [Prior Month On-Time %]
+RETURN
+    IF(
+        NOT ISBLANK(PreviousMonth),
+        CurrentMonth - PreviousMonth,
+        BLANK()
+    )
+
+
+// -------------------------------------------------------------------------------
+// 4. 7-Day Rolling Moving Average Delay Minutes
+// Smooths daily delay volatility using DATESINPERIOD across a 7-day sliding window.
+// -------------------------------------------------------------------------------
+[7-Day Moving Avg Delay Mins] = 
+VAR LastSelectedDate = MAX('DimDate'[DateKey])
+VAR RollingPeriod = 
+    DATESINPERIOD(
+        'DimDate'[DateKey],
+        LastSelectedDate,
+        -7,
+        DAY
+    )
+RETURN
+    CALCULATE(
+        [Avg Arrival Delay Mins],
+        RollingPeriod
+    )

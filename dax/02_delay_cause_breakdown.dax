@@ -1,0 +1,72 @@
+// ===============================================================================
+// DAX MEASURES: 02_DELAY_CAUSE_BREAKDOWN
+// Author: Power BI Analytics Team
+// Project: Flight Delay Analytics Dashboard
+// Description: Detailed delay cause breakdown (Carrier, Weather, NAS, Security, 
+//              Late Arriving Aircraft) in total minutes and percentage share.
+// ===============================================================================
+
+// -------------------------------------------------------------------------------
+// 1. Total Delay Minutes across all causes
+// Sum of all individual cause delay minutes recorded in the fact table.
+// -------------------------------------------------------------------------------
+[Total Delay Minutes] = 
+SUM('FactFlightDelays'[CarrierDelay]) +
+SUM('FactFlightDelays'[WeatherDelay]) +
+SUM('FactFlightDelays'[NASDelay]) +
+SUM('FactFlightDelays'[SecurityDelay]) +
+SUM('FactFlightDelays'[LateAircraftDelay])
+
+
+// -------------------------------------------------------------------------------
+// 2. Individual Delay Cause Minute Sums
+// -------------------------------------------------------------------------------
+[Carrier Delay Minutes] = SUM('FactFlightDelays'[CarrierDelay])
+[Weather Delay Minutes] = SUM('FactFlightDelays'[WeatherDelay])
+[NAS Delay Minutes]     = SUM('FactFlightDelays'[NASDelay])
+[Security Delay Minutes]= SUM('FactFlightDelays'[SecurityDelay])
+[Late Aircraft Minutes] = SUM('FactFlightDelays'[LateAircraftDelay])
+
+
+// -------------------------------------------------------------------------------
+// 3. Delay Cause Share (% of Total Delay Duration)
+// Computes proportional contribution of each root cause to overall delay time.
+// Safe DIVIDE handles scenarios with 0 overall delay minutes cleanly.
+// -------------------------------------------------------------------------------
+[Carrier Delay % Share] = 
+DIVIDE([Carrier Delay Minutes], [Total Delay Minutes], 0)
+
+[Weather Delay % Share] = 
+DIVIDE([Weather Delay Minutes], [Total Delay Minutes], 0)
+
+[NAS Delay % Share] = 
+DIVIDE([NAS Delay Minutes], [Total Delay Minutes], 0)
+
+[Security Delay % Share] = 
+DIVIDE([Security Delay Minutes], [Total Delay Minutes], 0)
+
+[Late Aircraft Delay % Share] = 
+DIVIDE([Late Aircraft Minutes], [Total Delay Minutes], 0)
+
+
+// -------------------------------------------------------------------------------
+// 4. Primary Delay Cause Identification
+// Dynamic DAX measure returning string label of the dominant delay cause 
+// for the current filter context (e.g. for executive summary tooltip/card).
+// -------------------------------------------------------------------------------
+[Dominant Delay Cause] = 
+VAR Carrier = [Carrier Delay Minutes]
+VAR Weather = [Weather Delay Minutes]
+VAR NAS     = [NAS Delay Minutes]
+VAR Late    = [Late Aircraft Minutes]
+VAR MaxVal  = MAX(MAX(Carrier, Weather), MAX(NAS, Late))
+RETURN
+    SWITCH(
+        TRUE(),
+        MaxVal = 0, "No Delays Recorded",
+        MaxVal = Carrier, "Carrier Controllable (Maintenance/Crew)",
+        MaxVal = Late, "Late Arriving Aircraft (Knock-on)",
+        MaxVal = NAS, "Airspace/ATC Traffic (NAS)",
+        MaxVal = Weather, "Extreme Weather Conditions",
+        "Security Issues"
+    )

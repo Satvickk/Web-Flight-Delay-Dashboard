@@ -1,0 +1,11 @@
+AirportKey,AirportCode,CityName
+LAX,LAX,"Los Angeles, CA"
+DEN,DEN,"Denver, CO"
+BOS,BOS,"Boston, MA"
+ATL,ATL,"Atlanta, GA"
+SFO,SFO,"San Francisco, CA"
+ORD,ORD,"Chicago, IL"
+MIA,MIA,"Miami, FL"
+JFK,JFK,"New York, NY"
+SEA,SEA,"Seattle, WA"
+DFW,DFW,"Dallas/Fort Worth, TX"

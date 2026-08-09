@@ -1,0 +1,56 @@
+// ===============================================================================
+// DAX MEASURES: 04_DYNAMIC_SLICERS_AND_RANKING
+// Author: Power BI Analytics Team
+// Project: Flight Delay Analytics Dashboard
+// Description: Dynamic slicers text labels, rank calculations, and worst route 
+//              performance metrics for executive drill-down cards.
+// ===============================================================================
+
+// -------------------------------------------------------------------------------
+// 1. Airline Performance Rank
+// Ranks airlines by On-Time % in descending order (Rank 1 = Highest On-Time %).
+// ALLSELECTED preserves slicer filters applied to other dimension columns.
+// -------------------------------------------------------------------------------
+[Airline On-Time Rank] = 
+RANKX(
+    ALLSELECTED('DimAirline'[CarrierName]),
+    [On-Time %],
+    ,
+    DESC,
+    Dense
+)
+
+
+// -------------------------------------------------------------------------------
+// 2. Route Delay Rank
+// Ranks flight routes by average arrival delay minutes (Rank 1 = Highest Delay).
+// -------------------------------------------------------------------------------
+[Worst Route Rank] = 
+RANKX(
+    ALLSELECTED('FactFlightDelays'[Route]),
+    [Avg Arrival Delay Mins],
+    ,
+    DESC,
+    Dense
+)
+
+
+// -------------------------------------------------------------------------------
+// 3. Dynamic Active Filters Title Header
+// Formats dynamic text string displaying current slicer selections for executive report headers.
+// -------------------------------------------------------------------------------
+[Active Filter Context Header] = 
+VAR SelectedCarrier = 
+    IF(
+        ISFILTERED('DimAirline'[CarrierName]),
+        CONCATENATEX(VALUES('DimAirline'[CarrierName]), 'DimAirline'[CarrierName], ", "),
+        "All Airlines"
+    )
+VAR SelectedOrigin = 
+    IF(
+        ISFILTERED('FactFlightDelays'[OriginAirport]),
+        SELECTEDVALUE('FactFlightDelays'[OriginAirport], "Multiple Origins"),
+        "All Origin Airports"
+    )
+RETURN
+    "Reporting Scope: " & SelectedCarrier & " | " & SelectedOrigin

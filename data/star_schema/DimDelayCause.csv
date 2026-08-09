@@ -1,0 +1,6 @@
+CauseID,CauseName,Category,Description
+CARRIER,Carrier Delay,Controllable,"Issues within airline control e.g., maintenance, crew, fueling"
+WEATHER,Extreme Weather,Uncontrollable,Severe weather conditions preventing safe flight operations
+NAS,National Airspace System (NAS),Systemic,"ATC congestion, heavy traffic volume, non-severe weather"
+SECURITY,Security Delay,Uncontrollable,"TSA checkpoint lines, terminal evacuation, security breaches"
+LATE_AIRCRAFT,Late Arriving Aircraft,Cascade,Previous flight arriving late causing knock-on operational delay

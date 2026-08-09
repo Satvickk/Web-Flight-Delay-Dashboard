@@ -1,0 +1,106 @@
+{
+  "name": "Flight_Delay_Analytics",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "tables": [
+      {
+        "name": "FactFlightDelays",
+        "columns": [
+          { "name": "FlightDate", "dataType": "dateTime", "formatString": "yyyy-mm-dd", "sourceColumn": "FlightDate" },
+          { "name": "CarrierCode", "dataType": "string", "sourceColumn": "CarrierCode" },
+          { "name": "FlightNumber", "dataType": "string", "sourceColumn": "FlightNumber" },
+          { "name": "OriginAirport", "dataType": "string", "sourceColumn": "OriginAirport" },
+          { "name": "DestAirport", "dataType": "string", "sourceColumn": "DestAirport" },
+          { "name": "Route", "dataType": "string", "sourceColumn": "Route" },
+          { "name": "CRSDepTime", "dataType": "string", "sourceColumn": "CRSDepTime" },
+          { "name": "DepTime", "dataType": "string", "sourceColumn": "DepTime" },
+          { "name": "DepDelayMinutes", "dataType": "int64", "sourceColumn": "DepDelayMinutes" },
+          { "name": "DepDel15", "dataType": "int64", "sourceColumn": "DepDel15" },
+          { "name": "CRSArrTime", "dataType": "string", "sourceColumn": "CRSArrTime" },
+          { "name": "ArrTime", "dataType": "string", "sourceColumn": "ArrTime" },
+          { "name": "ArrDelayMinutes", "dataType": "int64", "sourceColumn": "ArrDelayMinutes" },
+          { "name": "ArrDel15", "dataType": "int64", "sourceColumn": "ArrDel15" },
+          { "name": "Cancelled", "dataType": "int64", "sourceColumn": "Cancelled" },
+          { "name": "CancellationCode", "dataType": "string", "sourceColumn": "CancellationCode" },
+          { "name": "Diverted", "dataType": "int64", "sourceColumn": "Diverted" },
+          { "name": "CarrierDelay", "dataType": "int64", "sourceColumn": "CarrierDelay" },
+          { "name": "WeatherDelay", "dataType": "int64", "sourceColumn": "WeatherDelay" },
+          { "name": "NASDelay", "dataType": "int64", "sourceColumn": "NASDelay" },
+          { "name": "SecurityDelay", "dataType": "int64", "sourceColumn": "SecurityDelay" },
+          { "name": "LateAircraftDelay", "dataType": "int64", "sourceColumn": "LateAircraftDelay" },
+          { "name": "FlightDistanceMiles", "dataType": "int64", "sourceColumn": "FlightDistanceMiles" }
+        ]
+      },
+      {
+        "name": "DimAirline",
+        "columns": [
+          { "name": "AirlineKey", "dataType": "string", "sourceColumn": "AirlineKey" },
+          { "name": "CarrierCode", "dataType": "string", "sourceColumn": "CarrierCode" },
+          { "name": "CarrierName", "dataType": "string", "sourceColumn": "CarrierName" }
+        ]
+      },
+      {
+        "name": "DimAirport",
+        "columns": [
+          { "name": "AirportKey", "dataType": "string", "sourceColumn": "AirportKey" },
+          { "name": "AirportCode", "dataType": "string", "sourceColumn": "AirportCode" },
+          { "name": "CityName", "dataType": "string", "sourceColumn": "CityName" }
+        ]
+      },
+      {
+        "name": "DimDate",
+        "dataCategory": "Time",
+        "columns": [
+          { "name": "DateKey", "dataType": "dateTime", "formatString": "yyyy-mm-dd", "sourceColumn": "DateKey", "isKey": true },
+          { "name": "Year", "dataType": "int64", "sourceColumn": "Year" },
+          { "name": "Quarter", "dataType": "string", "sourceColumn": "Quarter" },
+          { "name": "Month", "dataType": "int64", "sourceColumn": "Month" },
+          { "name": "MonthName", "dataType": "string", "sourceColumn": "MonthName" },
+          { "name": "YearMonth", "dataType": "string", "sourceColumn": "YearMonth" },
+          { "name": "DayOfWeek", "dataType": "string", "sourceColumn": "DayOfWeek" }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "measures": [
+          { "name": "Total Flights", "expression": "COUNTROWS('FactFlightDelays')" },
+          { "name": "Delayed Flights", "expression": "CALCULATE([Total Flights], 'FactFlightDelays'[ArrDel15] = 1, 'FactFlightDelays'[Cancelled] = 0)" },
+          { "name": "On-Time Flights", "expression": "CALCULATE([Total Flights], 'FactFlightDelays'[ArrDel15] = 0, 'FactFlightDelays'[Cancelled] = 0)" },
+          { "name": "On-Time %", "expression": "DIVIDE([On-Time Flights], CALCULATE([Total Flights], 'FactFlightDelays'[Cancelled] = 0), 0)", "formatString": "0.0%" },
+          { "name": "Avg Departure Delay Mins", "expression": "AVERAGEX(FILTER('FactFlightDelays', 'FactFlightDelays'[Cancelled] = 0), 'FactFlightDelays'[DepDelayMinutes])", "formatString": "#,##0.0" },
+          { "name": "Avg Arrival Delay Mins", "expression": "AVERAGEX(FILTER('FactFlightDelays', 'FactFlightDelays'[Cancelled] = 0), 'FactFlightDelays'[ArrDelayMinutes])", "formatString": "#,##0.0" },
+          { "name": "Total Delay Minutes", "expression": "SUM('FactFlightDelays'[CarrierDelay]) + SUM('FactFlightDelays'[WeatherDelay]) + SUM('FactFlightDelays'[NASDelay]) + SUM('FactFlightDelays'[SecurityDelay]) + SUM('FactFlightDelays'[LateAircraftDelay])" },
+          { "name": "Dominant Delay Cause", "expression": "VAR Carrier = SUM('FactFlightDelays'[CarrierDelay]) VAR Weather = SUM('FactFlightDelays'[WeatherDelay]) VAR NAS = SUM('FactFlightDelays'[NASDelay]) VAR Late = SUM('FactFlightDelays'[LateAircraftDelay]) VAR MaxVal = MAX(MAX(Carrier, Weather), MAX(NAS, Late)) RETURN SWITCH(TRUE(), MaxVal = Carrier, \"Carrier Controllable\", MaxVal = Late, \"Late Arriving Aircraft\", MaxVal = NAS, \"NAS Systemic Airspace\", MaxVal = Weather, \"Extreme Weather\", \"Security Issues\")" }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Rel_Fact_Airline",
+        "fromTable": "FactFlightDelays",
+        "fromColumn": "CarrierCode",
+        "toTable": "DimAirline",
+        "toColumn": "CarrierCode"
+      },
+      {
+        "name": "Rel_Fact_OriginAirport",
+        "fromTable": "FactFlightDelays",
+        "fromColumn": "OriginAirport",
+        "toTable": "DimAirport",
+        "toColumn": "AirportCode"
+      },
+      {
+        "name": "Rel_Fact_Date",
+        "fromTable": "FactFlightDelays",
+        "fromColumn": "FlightDate",
+        "toTable": "DimDate",
+        "toColumn": "DateKey"
+      }
+    ]
+  }
+}
